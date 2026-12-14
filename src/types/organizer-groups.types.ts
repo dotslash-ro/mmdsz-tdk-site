@@ -10,7 +10,7 @@ export type OrganizerGroup = {
   description: string;
   selectable: boolean;
   active: boolean;
-  organizerList: string;
+  organizerList: string | null;
 };
 
 export type StrapiOrganizerGroups = StrapiCollection<OrganizerGroup>;

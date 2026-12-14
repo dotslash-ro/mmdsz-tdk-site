@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet";
+import Markdown from "react-markdown";
 
 import { withLayout } from "../layout/withLayout";
 import { fetchOrganizerGroups } from "../api/organizer-groups.api";
@@ -22,8 +23,16 @@ const slugify = (name: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 
+/** Strapi editors put one name per line; turn single newlines into Markdown hard breaks so they don't collapse. */
+const withLineBreaks = (markdown: string) =>
+  markdown
+    .trim()
+    .split("\n")
+    .map((line) => line.trimEnd())
+    .join("  \n");
+
 const GroupCard = ({ group }: { group: Group }) => {
-  const { name, description, selectable } = group.attributes;
+  const { name, description, selectable, organizerList } = group.attributes;
   return (
     <article id={slugify(name)} className="mb-6 scroll-mt-24 break-inside-avoid rounded-xl bg-white p-6 md:p-8">
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -35,6 +44,14 @@ const GroupCard = ({ group }: { group: Group }) => {
         )}
       </div>
       {description && <p className="leading-relaxed text-gray-700">{description}</p>}
+      {organizerList?.trim() && (
+        <div className="mt-5 border-t border-gray-100 pt-4">
+          <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-tdk-accent">Szervezők</h3>
+          <div className="prose prose-sm max-w-none text-gray-800 prose-strong:text-gray-900">
+            <Markdown>{withLineBreaks(organizerList)}</Markdown>
+          </div>
+        </div>
+      )}
     </article>
   );
 };
